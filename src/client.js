@@ -65,7 +65,7 @@ export class TraxyClient {
       workspaceId,
       credentialsPath,
       clientName = "traxy-sdk",
-      clientVersion = "1.0.0",
+      clientVersion = "1.1.0",
       fetch: fetchImpl = globalThis.fetch,
       env = process.env,
     } = options;
@@ -260,5 +260,267 @@ export class TraxyClient {
 
   findTools(params = {}) {
     return this.callTool("traxy_find_tools", params);
+  }
+
+  // v1.1.0: typed helpers for every live traxy MCP tool (full MCP parity).
+
+  /** Calls live MCP tool traxy_get_guide. */
+  getGuide(params = {}) {
+    return this.callTool("traxy_get_guide", params);
+  }
+
+  /** Calls live MCP tool traxy_update_playbook. */
+  updatePlaybook(params = {}) {
+    return this.callTool("traxy_update_playbook", params);
+  }
+
+  /** Calls live MCP tool traxy_get_campaign_context. */
+  getCampaignContext(params = {}) {
+    return this.callTool("traxy_get_campaign_context", params);
+  }
+
+  /** Calls live MCP tool traxy_build_audience. */
+  buildAudience(params = {}) {
+    return this.callTool("traxy_build_audience", params);
+  }
+
+  /** Calls live MCP tool traxy_add_lead. */
+  addLead(params = {}) {
+    return this.callTool("traxy_add_lead", params);
+  }
+
+  /** Calls live MCP tool traxy_save_lead_view. */
+  saveLeadView(params = {}) {
+    return this.callTool("traxy_save_lead_view", params);
+  }
+
+  /** Calls live MCP tool traxy_list_lead_engagements. */
+  listLeadEngagements(params = {}) {
+    return this.callTool("traxy_list_lead_engagements", params);
+  }
+
+  /** Calls live MCP tool traxy_get_lead_activity. */
+  getLeadActivity(params = {}) {
+    return this.callTool("traxy_get_lead_activity", params);
+  }
+
+  /** Calls live MCP tool traxy_tag_leads. */
+  tagLeads(params = {}) {
+    return this.callTool("traxy_tag_leads", params);
+  }
+
+  /** Calls live MCP tool traxy_read_post. */
+  readPost(params = {}) {
+    return this.callTool("traxy_read_post", params);
+  }
+
+  /** Calls live MCP tool traxy_preview_post_engagers. */
+  previewPostEngagers(params = {}) {
+    return this.callTool("traxy_preview_post_engagers", params);
+  }
+
+  /** Calls live MCP tool traxy_qualify_linkedin_post. */
+  qualifyLinkedinPost(params = {}) {
+    return this.callTool("traxy_qualify_linkedin_post", params);
+  }
+
+  /** Calls live MCP tool traxy_list_post_qualified_leads. */
+  listPostQualifiedLeads(params = {}) {
+    return this.callTool("traxy_list_post_qualified_leads", params);
+  }
+
+  /** Calls live MCP tool traxy_start_agent_run. */
+  startAgentRun(params = {}) {
+    return this.callTool("traxy_start_agent_run", params);
+  }
+
+  /** Calls live MCP tool traxy_update_discovery_agent_settings. */
+  updateDiscoveryAgentSettings(params = {}) {
+    return this.callTool("traxy_update_discovery_agent_settings", params);
+  }
+
+  /** Calls live MCP tool traxy_update_watchlist_profile. */
+  updateWatchlistProfile(params = {}) {
+    return this.callTool("traxy_update_watchlist_profile", params);
+  }
+
+  /** Calls live MCP tool traxy_preview_website_visitors_setup. */
+  previewWebsiteVisitorsSetup(params = {}) {
+    return this.callTool("traxy_preview_website_visitors_setup", params);
+  }
+
+  /** Calls live MCP tool traxy_enable_website_visitors. */
+  enableWebsiteVisitors(params = {}) {
+    return this.callTool("traxy_enable_website_visitors", params);
+  }
+
+  /** Calls live MCP tool traxy_verify_website_visitors. */
+  verifyWebsiteVisitors(params = {}) {
+    return this.callTool("traxy_verify_website_visitors", params);
+  }
+
+  /** Calls live MCP tool traxy_create_campaign_draft. */
+  createCampaignDraft(params = {}) {
+    return this.callTool("traxy_create_campaign_draft", params);
+  }
+
+  /** Calls live MCP tool traxy_update_campaign_draft. */
+  updateCampaignDraft(params = {}) {
+    return this.callTool("traxy_update_campaign_draft", params);
+  }
+
+  /** Calls live MCP tool traxy_get_campaign_draft. */
+  getCampaignDraft(params = {}) {
+    return this.callTool("traxy_get_campaign_draft", params);
+  }
+
+  /** Calls live MCP tool traxy_list_campaign_drafts. */
+  listCampaignDrafts(params = {}) {
+    return this.callTool("traxy_list_campaign_drafts", params);
+  }
+
+  /** Calls live MCP tool traxy_delete_campaign_draft. */
+  deleteCampaignDraft(params = {}) {
+    return this.callTool("traxy_delete_campaign_draft", params);
+  }
+
+  /** Calls live MCP tool traxy_duplicate_campaign. */
+  duplicateCampaign(params = {}) {
+    return this.callTool("traxy_duplicate_campaign", params);
+  }
+
+  /** Calls live MCP tool traxy_update_campaign_brief. */
+  updateCampaignBrief(params = {}) {
+    return this.callTool("traxy_update_campaign_brief", params);
+  }
+
+  /** Calls live MCP tool traxy_test_campaign. */
+  testCampaign(params = {}) {
+    return this.callTool("traxy_test_campaign", params);
+  }
+
+  /** Calls live MCP tool traxy_launch_campaign. */
+  launchCampaign(params = {}) {
+    return this.callTool("traxy_launch_campaign", params);
+  }
+
+  /** Calls live MCP tool traxy_list_campaign_leads. */
+  listCampaignLeads(params = {}) {
+    return this.callTool("traxy_list_campaign_leads", params);
+  }
+
+  /** Calls live MCP tool traxy_add_leads_to_campaign. */
+  addLeadsToCampaign(params = {}) {
+    return this.callTool("traxy_add_leads_to_campaign", params);
+  }
+
+  /** Calls live MCP tool traxy_set_lead_messages. */
+  setLeadMessages(params = {}) {
+    return this.callTool("traxy_set_lead_messages", params);
+  }
+
+  /** Calls live MCP tool traxy_edit_scheduled_messages. */
+  editScheduledMessages(params = {}) {
+    return this.callTool("traxy_edit_scheduled_messages", params);
+  }
+
+  /** Calls live MCP tool traxy_update_campaign_leads_to_current_steps. */
+  updateCampaignLeadsToCurrentSteps(params = {}) {
+    return this.callTool("traxy_update_campaign_leads_to_current_steps", params);
+  }
+
+  /** Calls live MCP tool traxy_skip_campaign_leads. */
+  skipCampaignLeads(params = {}) {
+    return this.callTool("traxy_skip_campaign_leads", params);
+  }
+
+  /** Calls live MCP tool traxy_list_campaign_approvals. */
+  listCampaignApprovals(params = {}) {
+    return this.callTool("traxy_list_campaign_approvals", params);
+  }
+
+  /** Calls live MCP tool traxy_rewrite_campaign_approval. */
+  rewriteCampaignApproval(params = {}) {
+    return this.callTool("traxy_rewrite_campaign_approval", params);
+  }
+
+  /** Calls live MCP tool traxy_decide_campaign_approval. */
+  decideCampaignApproval(params = {}) {
+    return this.callTool("traxy_decide_campaign_approval", params);
+  }
+
+  /** Calls live MCP tool traxy_archive_outbound_campaign. */
+  archiveOutboundCampaign(params = {}) {
+    return this.callTool("traxy_archive_outbound_campaign", params);
+  }
+
+  /** Calls live MCP tool traxy_set_outbound_play_live. */
+  setOutboundPlayLive(params = {}) {
+    return this.callTool("traxy_set_outbound_play_live", params);
+  }
+
+  /** Calls live MCP tool traxy_update_outbound_heyreach. */
+  updateOutboundHeyreach(params = {}) {
+    return this.callTool("traxy_update_outbound_heyreach", params);
+  }
+
+  /** Calls live MCP tool traxy_get_inbox_conversation. */
+  getInboxConversation(params = {}) {
+    return this.callTool("traxy_get_inbox_conversation", params);
+  }
+
+  /** Calls live MCP tool traxy_reply_inbox_conversation. */
+  replyInboxConversation(params = {}) {
+    return this.callTool("traxy_reply_inbox_conversation", params);
+  }
+
+  /** Calls live MCP tool traxy_create_photo_upload. */
+  createPhotoUpload(params = {}) {
+    return this.callTool("traxy_create_photo_upload", params);
+  }
+
+  /** Calls live MCP tool traxy_pause_inbox_sequence. */
+  pauseInboxSequence(params = {}) {
+    return this.callTool("traxy_pause_inbox_sequence", params);
+  }
+
+  /** Calls live MCP tool traxy_stop_inbox_sequence. */
+  stopInboxSequence(params = {}) {
+    return this.callTool("traxy_stop_inbox_sequence", params);
+  }
+
+  /** Calls live MCP tool traxy_update_senders. */
+  updateSenders(params = {}) {
+    return this.callTool("traxy_update_senders", params);
+  }
+
+  /** Calls live MCP tool traxy_open_sender_connect. */
+  openSenderConnect(params = {}) {
+    return this.callTool("traxy_open_sender_connect", params);
+  }
+
+  /** Calls live MCP tool traxy_update_slack_integration_settings. */
+  updateSlackIntegrationSettings(params = {}) {
+    return this.callTool("traxy_update_slack_integration_settings", params);
+  }
+
+  /** Calls live MCP tool traxy_update_hubspot_integration_settings. */
+  updateHubspotIntegrationSettings(params = {}) {
+    return this.callTool("traxy_update_hubspot_integration_settings", params);
+  }
+
+  /** Calls live MCP tool traxy_update_heyreach_integration. */
+  updateHeyreachIntegration(params = {}) {
+    return this.callTool("traxy_update_heyreach_integration", params);
+  }
+
+  /** Calls live MCP tool traxy_call_tool (runs another read tool by name). */
+  callNamedTool(name, args = {}) {
+    return this.callTool("traxy_call_tool", { name, arguments: args });
+  }
+
+  /** Calls live MCP tool traxy_call_changing_tool (runs another changing tool by name). */
+  callChangingTool(name, args = {}) {
+    return this.callTool("traxy_call_changing_tool", { name, arguments: args });
   }
 }

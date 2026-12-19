@@ -11,6 +11,14 @@ import {
   resolveAccessToken,
 } from "./auth.js";
 import { ENDPOINTS, TraxyClient } from "./client.js";
+import {
+  RESOURCE_GROUPS,
+  TOOL_ACTIONS,
+  applyPositionals,
+  parseResourceArgs,
+  presetFor,
+  resolveResource,
+} from "./resources.js";
 
 const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -30,7 +38,7 @@ Commands:
   find-tools <query>        Search additional traxy tools by job description
   call <tool> [options]     Call any live traxy MCP tool directly
 
-Shortcuts (mapped to verified live traxy MCP tools):
+Shortcuts from v1.0 (unchanged, mapped to verified live traxy MCP tools):
   workspaces                List accessible traxy workspaces
   leads                     Find B2B leads matching your ideal customer profile
   lead <leadId>             Get full profile and context for one lead
@@ -42,6 +50,29 @@ Shortcuts (mapped to verified live traxy MCP tools):
   queue                     Check your workspace outbound work queue
   visitors                  List identified website visitors
   inbox                     List workspace inbox conversations
+
+Resource commands (v1.1, full parity with every live traxy MCP tool):
+  campaigns <action>        create, update, get, list, delete, duplicate, brief, test, launch,
+                            leads, add-leads, set-messages, edit-scheduled, update-steps,
+                            skip-leads, approvals, approve, skip, rewrite-approval, archive, set-live
+  leads <action>            find, get, add, tag, engagements, activity, save-view, build-audience
+  outbound <action>         performance, queue, guide, approvals, approve, skip, launch, archive, set-live
+  messages <action>         set, edit-scheduled, approvals, approve, skip, rewrite, test
+  approvals [action]        list, approve, skip, decide, rewrite
+  inbox <action>            list, get, reply, pause, stop, photo-upload
+  playbook <action>         get, update
+  guide [topic]             Read the traxy outbound guide
+  senders <action>          list, update, connect
+  creators <action>         update, pause, resume tracked creators and watchlist profiles
+  signals [action]          posts, read-post, preview-engagers, qualify-post, post-leads, agent-run
+  posts <action>            find, read, preview-engagers, qualify, qualified-leads
+  agent <action>            start, settings
+  audience [action]         build, context
+  visitors <action>         list, preview-setup, enable, verify
+  workspaces list           List accessible traxy workspaces
+  queue get                 Check your workspace outbound work queue
+  integrations <action>     slack, hubspot, heyreach
+  Run "traxy <resource> --help" to see every action and "traxy call <tool>" for raw access.
 
 Global options:
   --url <url>               Custom remote MCP URL (default: ${ENDPOINTS.default})
@@ -59,6 +90,10 @@ Examples:
   npx traxy-ai workspaces
   npx traxy-ai leads --limit 10 --json
   npx traxy-ai call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
+  npx traxy-ai campaigns create --title "Founders engaging with outbound posts" --audience VIEWS
+  npx traxy-ai leads find --query "VP Sales" --sort best --limit 10
+  npx traxy-ai campaigns add-leads --draft-id <draftId> --lead-ids <leadId1>,<leadId2>
+  npx traxy-ai agent start --query "heads of growth at B2B SaaS" --confirm-lead-usage
 
 Docs: https://traxy.ai/linkedin-mcp
 `;
@@ -148,6 +183,7 @@ export function parseOptions(argv) {
     else if (a === "--chatgpt") opts.profile = "chatgpt";
     else if (a === "--raw") opts.raw = true;
     else if (a === "--no-browser") opts.noBrowser = true;
+    else if (a === "--manual") opts.manual = true;
     else if (a === "--any-location") opts.anyLocation = true;
     else if (a === "--json") {
       const next = argv[i + 1];
@@ -211,6 +247,58 @@ function createClient(opts, env = process.env) {
   });
 }
 
+async function runResource(command, rest, env) {
+  if (command === "tools") {
+    const sub = rest[0];
+    if (sub === "list") {
+      await runCli(["tools", ...rest.slice(1)], env);
+      return true;
+    }
+    if (sub === "find") {
+      await runCli(["find-tools", ...rest.slice(1)], env);
+      return true;
+    }
+    if (sub === "call" || sub === "call-changing") {
+      await runCli(["call", ...rest.slice(1)], env);
+      return true;
+    }
+    if (sub === "--help" || sub === "-h") {
+      process.stdout.write(`traxy tools [list]                List all live MCP tools on your traxy server
+  traxy tools find <query>          Search additional traxy tools by job description (traxy_find_tools)
+  traxy tools call <tool>           Call a read tool by name (traxy_call_tool)
+  traxy tools call-changing <tool>  Call a changing tool by name (traxy_call_changing_tool)
+`);
+      return true;
+    }
+    return false;
+  }
+
+  const resolved = resolveResource(command, rest);
+  if (!resolved) return false;
+  if (resolved.help) {
+    process.stdout.write(resolved.help);
+    return true;
+  }
+  const action = TOOL_ACTIONS[resolved.actionKey];
+  const { positionals, args, globals } = parseResourceArgs(action, resolved.rest);
+  applyPositionals(action, positionals, args);
+  const preset = presetFor(command, resolved.sub);
+  if (preset) Object.assign(args, preset);
+  if (globals.claude && globals.chatgpt) fail("--claude and --chatgpt cannot be combined");
+  const client = new TraxyClient({
+    url: globals.url,
+    profile: globals.claude ? "claude" : globals.chatgpt ? "chatgpt" : undefined,
+    token: globals.token,
+    workspaceId: globals.workspace,
+    clientName: "traxy-ai",
+    clientVersion: pkg.version,
+    env,
+  });
+  const res = globals.raw ? await client.callToolRaw(action.tool, args) : await client.callTool(action.tool, args);
+  printOutput(res, true);
+  return true;
+}
+
 export async function runCli(argv = process.argv.slice(2), env = process.env) {
   if (argv.length === 0 || argv[0] === "-h" || argv[0] === "--help") {
     process.stdout.write(HELP);
@@ -228,6 +316,16 @@ export async function runCli(argv = process.argv.slice(2), env = process.env) {
     return runMcpBridge(rest, env);
   }
 
+  if (RESOURCE_GROUPS[command] || command === "tools") {
+    let handled;
+    try {
+      handled = await runResource(command, rest, env);
+    } catch (err) {
+      fail(err && err.message ? err.message : String(err));
+    }
+    if (handled) return 0;
+  }
+
   const { positionals, opts } = parseOptions(rest);
   if (opts.help) {
     process.stdout.write(HELP);
@@ -237,12 +335,21 @@ export async function runCli(argv = process.argv.slice(2), env = process.env) {
   const targetUrl = opts.url || env.TRAXY_MCP_URL || (opts.profile ? ENDPOINTS[opts.profile] : ENDPOINTS.default);
 
   if (command === "login") {
-    process.stderr.write(`Starting OAuth 2.1 sign-in for ${targetUrl}...\n`);
+    process.stdout.write(`Starting OAuth 2.1 sign-in for ${targetUrl}...\n`);
     const { credentialsPath } = await loginWithOAuth({
       mcpUrl: targetUrl,
       openBrowser: !opts.noBrowser,
-      onAuthUrl: (authUrl) => {
-        process.stderr.write(`Open this URL in your browser to sign in:\n  ${authUrl}\n`);
+      manual: Boolean(opts.manual),
+      onAuthUrl: (authUrl, info = {}) => {
+        process.stdout.write(`\nOpen this URL in your browser to sign in to traxy:\n\n${authUrl}\n\n`);
+        if (info.manual) {
+          process.stdout.write(
+            `After signing in, your browser is redirected to ${info.redirectUri}?code=...\n` +
+              `If that page cannot load (for example on a remote or headless machine), copy the full URL from the address bar and paste it here, then press Enter.\n\n`
+          );
+        } else {
+          process.stdout.write(`Waiting for the sign-in callback on ${info.redirectUri || "localhost"}...\n`);
+        }
       },
     });
     process.stdout.write(`Signed in to traxy. Credentials saved to ${credentialsPath}\n`);

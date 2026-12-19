@@ -1,6 +1,6 @@
 # traxy
 
-Open-source CLI and TypeScript SDK for [traxy](https://traxy.ai), the AI GTM engine for B2B teams.
+Open-source CLI and TypeScript SDK for [traxy](https://traxy.ai), the MCP-first AI GTM engine for B2B teams.
 
 traxy helps B2B teams find people who match their ideal customer profile, research relevant posts and website visitors, and run LinkedIn and email outbound campaigns where every message requires user approval and opt-outs are handled automatically.
 
@@ -8,6 +8,7 @@ This package gives developers and AI agents a lightweight, open-source edge over
 
 - **Stdio MCP launcher**: run `npx traxy-ai mcp` in Claude Desktop, Cursor, Windsurf, Cline, or Codex.
 - **Agent-friendly CLI**: call any of the 60+ live traxy MCP tools from your terminal with `--json` output.
+- **Full MCP parity (v1.1.0)**: first-class commands such as `traxy campaigns create`, `traxy leads find`, `traxy agent start`, and `traxy inbox reply` cover every live traxy MCP tool, so you can run any GTM workflow from the terminal without memorizing tool names.
 - **TypeScript SDK**: import `TraxyClient` in Node.js (>= 18) with full type definitions and OAuth 2.1 + PKCE support.
 
 ## Quickstart
@@ -88,7 +89,47 @@ traxy tools
 traxy call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
 ```
 
-### 3. Use the TypeScript / Node.js SDK
+### 3. Create campaigns, find leads, and run outbound from the CLI
+
+traxy is MCP-first: everything the traxy MCP server can do, the CLI can do too.
+
+```bash
+# Create an outbound campaign draft
+traxy campaigns create --title "Founders engaging with outbound posts" --audience VIEWS --saved-view-ids <view-uuid>
+
+# Fill in the draft: steps, senders, and delivery mode
+traxy campaigns update <draft-uuid> --cadence '{}' --sender-names "Your Sender" --delivery-mode HUMAN
+
+# Test the messages, then launch
+traxy campaigns test <draft-uuid> --count 3
+traxy campaigns launch <draft-uuid>
+
+# Find leads that match your ideal customer profile
+traxy leads find --query "VP Sales" --sort best --limit 10
+traxy leads build-audience --titles "Head of Growth,VP Marketing" --signals warm --save-as-view '{"name":"Growth leaders"}'
+
+# Add leads to the campaign
+traxy campaigns add-leads --draft-id <draft-uuid> --lead-ids <lead-uuid-1>,<lead-uuid-2>
+
+# Run the discovery agent to find new leads (confirm lead capacity usage)
+traxy agent start --query "heads of growth at B2B SaaS" --confirm-lead-usage
+
+# Review and approve messages waiting for approval
+traxy approvals list
+traxy approvals approve <approval-id> --expected-revision 1
+
+# Read and answer replies in the inbox
+traxy inbox list --view UNRESPONDED
+traxy inbox reply <conversation-id> --channel LINKEDIN --sender-account-id <sender-id> --body "Thanks, happy to share more." --confirm-send
+
+# See every action for a resource
+traxy campaigns --help
+traxy leads --help
+```
+
+Every subcommand accepts `--input '<json>'` with the full tool arguments, and `--workspace <uuid>` to pick a workspace. Run `traxy tools` to list every live tool and `traxy call <tool> --json '{...}'` to call any tool directly.
+
+### 4. Use the TypeScript / Node.js SDK
 
 ```bash
 npm install traxy-ai
@@ -117,6 +158,12 @@ const tools = await traxy.listTools();
 
 // Call any live MCP tool by name
 const performance = await traxy.callTool("traxy_get_outbound_performance", {});
+
+// v1.1.0: typed helpers for every live MCP tool
+const draft = await traxy.createCampaignDraft({ title: "Founders engaging with outbound posts" });
+const audience = await traxy.buildAudience({ titles: ["Head of Growth"] });
+await traxy.addLeadsToCampaign({ draftId: draft.draftId, leads: [{ leadId: "<lead-uuid>" }] });
+await traxy.launchCampaign({ draftId: draft.draftId });
 ```
 
 ## CLI reference
@@ -141,6 +188,28 @@ const performance = await traxy.callTool("traxy_get_outbound_performance", {});
 | `traxy queue [--since <iso>]` | Calls `traxy_get_work_queue` |
 | `traxy visitors [options]` | Calls `traxy_list_website_visitors` |
 | `traxy inbox [options]` | Calls `traxy_list_inbox_conversations` |
+
+### Resource commands (v1.1.0)
+
+Run `traxy <resource> --help` for all actions, and `traxy <resource> <action> --help` for the options of one action. All v1.0 shortcuts above keep working unchanged.
+
+| Resource | Actions | Live MCP tools |
+| --- | --- | --- |
+| `traxy campaigns` | `list`, `create`, `update`, `get`, `delete`, `duplicate`, `brief`, `test`, `launch`, `leads`, `add-leads`, `set-messages`, `edit-scheduled`, `update-steps`, `skip-leads`, `approvals`, `approve`, `skip`, `decide-approval`, `rewrite-approval`, `archive`, `performance`, `set-live`, `context` | `traxy_list_campaign_drafts`, `traxy_create_campaign_draft`, `traxy_update_campaign_draft`, `traxy_get_campaign_draft`, `traxy_delete_campaign_draft`, `traxy_duplicate_campaign`, `traxy_update_campaign_brief`, `traxy_test_campaign`, `traxy_launch_campaign`, `traxy_list_campaign_leads`, `traxy_add_leads_to_campaign`, `traxy_set_lead_messages`, `traxy_edit_scheduled_messages`, `traxy_update_campaign_leads_to_current_steps`, `traxy_skip_campaign_leads`, `traxy_list_campaign_approvals`, `traxy_decide_campaign_approval`, `traxy_rewrite_campaign_approval`, `traxy_archive_outbound_campaign`, `traxy_get_outbound_performance`, `traxy_set_outbound_play_live`, `traxy_get_campaign_context` |
+| `traxy leads` | `find`, `get`, `add`, `tag`, `engagements`, `activity`, `save-view`, `build-audience`, `context`, `from-post` | `traxy_find_leads`, `traxy_get_lead`, `traxy_add_lead`, `traxy_tag_leads`, `traxy_list_lead_engagements`, `traxy_get_lead_activity`, `traxy_save_lead_view`, `traxy_build_audience`, `traxy_get_campaign_context`, `traxy_list_post_qualified_leads` |
+| `traxy outbound` | `performance`, `queue`, `guide`, `approvals`, `approve`, `skip`, `rewrite-approval`, `launch`, `archive`, `set-live`, `heyreach` | `traxy_get_outbound_performance`, `traxy_get_work_queue`, `traxy_get_guide`, `traxy_list_campaign_approvals`, `traxy_decide_campaign_approval`, `traxy_rewrite_campaign_approval`, `traxy_launch_campaign`, `traxy_archive_outbound_campaign`, `traxy_set_outbound_play_live`, `traxy_update_outbound_heyreach` |
+| `traxy messages`, `traxy approvals` | `set`, `edit-scheduled`, `approvals`, `approve`, `skip`, `decide`, `rewrite`, `test` | `traxy_set_lead_messages`, `traxy_edit_scheduled_messages`, `traxy_list_campaign_approvals`, `traxy_decide_campaign_approval`, `traxy_rewrite_campaign_approval`, `traxy_test_campaign` |
+| `traxy inbox` | `list`, `get`, `reply`, `pause`, `stop`, `photo-upload` | `traxy_list_inbox_conversations`, `traxy_get_inbox_conversation`, `traxy_reply_inbox_conversation`, `traxy_pause_inbox_sequence`, `traxy_stop_inbox_sequence`, `traxy_create_photo_upload` |
+| `traxy playbook`, `traxy guide` | `get`, `update`; guide topics | `traxy_get_playbook`, `traxy_update_playbook`, `traxy_get_guide` |
+| `traxy senders` | `list`, `update`, `connect` | `traxy_list_senders`, `traxy_update_senders`, `traxy_open_sender_connect` |
+| `traxy creators`, `traxy watchlist` | `update`, `pause`, `resume` | `traxy_update_watchlist_profile` |
+| `traxy signals`, `traxy posts` | `posts`, `read-post`, `preview-engagers`, `qualify-post`, `post-leads`, `agent-run`, `agent-settings`, `activity`, `engagements` | `traxy_find_posts`, `traxy_read_post`, `traxy_preview_post_engagers`, `traxy_qualify_linkedin_post`, `traxy_list_post_qualified_leads`, `traxy_start_agent_run`, `traxy_update_discovery_agent_settings`, `traxy_get_lead_activity`, `traxy_list_lead_engagements` |
+| `traxy agent` | `start`, `settings` | `traxy_start_agent_run`, `traxy_update_discovery_agent_settings` |
+| `traxy audience` | `build`, `context` | `traxy_build_audience`, `traxy_get_campaign_context` |
+| `traxy visitors` | `list`, `preview-setup`, `enable`, `verify` | `traxy_list_website_visitors`, `traxy_preview_website_visitors_setup`, `traxy_enable_website_visitors`, `traxy_verify_website_visitors` |
+| `traxy workspaces`, `traxy queue`, `traxy performance` | `list`, `get` | `traxy_list_workspaces`, `traxy_get_work_queue`, `traxy_get_outbound_performance` |
+| `traxy integrations` | `slack`, `hubspot`, `heyreach` | `traxy_update_slack_integration_settings`, `traxy_update_hubspot_integration_settings`, `traxy_update_heyreach_integration` |
+| `traxy tools` | `list`, `find`, `call`, `call-changing` | `tools/list`, `traxy_find_tools`, `traxy_call_tool`, `traxy_call_changing_tool` |
 
 ## Authentication
 

@@ -157,11 +157,53 @@ function tryOpenBrowser(url) {
   }
 }
 
+function readManualCallback(input, state, resolveCode, rejectCode) {
+  let buffer = "";
+  const onData = (chunk) => {
+    buffer += chunk.toString();
+    let idx;
+    while ((idx = buffer.indexOf("\n")) !== -1) {
+      const line = buffer.slice(0, idx).trim();
+      buffer = buffer.slice(idx + 1);
+      if (!line) continue;
+      let params;
+      try {
+        params = new URL(line, "http://127.0.0.1").searchParams;
+      } catch {
+        params = new URLSearchParams(line.replace(/^\?/, ""));
+      }
+      const err = params.get("error");
+      if (err) {
+        cleanup();
+        rejectCode(new Error(`OAuth error: ${err}`));
+        return;
+      }
+      const code = params.get("code") || (/^[A-Za-z0-9._~-]+$/.test(line) && !line.includes("=") ? line : null);
+      const returnedState = params.get("state");
+      if (!code || (returnedState !== null && returnedState !== state)) {
+        process.stderr.write("traxy: that does not look like the sign-in callback URL. Paste the full redirected URL.\n");
+        continue;
+      }
+      cleanup();
+      resolveCode(code);
+      return;
+    }
+  };
+  const cleanup = () => {
+    input.off("data", onData);
+    if (typeof input.pause === "function") input.pause();
+  };
+  input.on("data", onData);
+  if (typeof input.resume === "function") input.resume();
+}
+
 export async function loginWithOAuth({
   mcpUrl = DEFAULT_MCP_URL,
   credentialsPath = getCredentialsPath(),
   openBrowser = true,
   timeoutMs = 180_000,
+  manual = false,
+  input = process.stdin,
   onAuthUrl,
   fetchImpl = globalThis.fetch,
 } = {}) {
@@ -255,8 +297,13 @@ export async function loginWithOAuth({
     authUrl.searchParams.set("state", state);
     authUrl.searchParams.set("resource", mcpUrl);
 
-    if (typeof onAuthUrl === "function") onAuthUrl(authUrl.toString());
-    if (openBrowser) tryOpenBrowser(authUrl.toString());
+    // Headless or remote Linux sessions cannot receive the browser redirect on
+    // 127.0.0.1, so manual mode also accepts the redirected callback URL pasted on stdin.
+    const headless = process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+    const useManual = manual || headless;
+    if (typeof onAuthUrl === "function") onAuthUrl(authUrl.toString(), { redirectUri, manual: useManual, headless });
+    if (openBrowser && !manual) tryOpenBrowser(authUrl.toString());
+    if (useManual) readManualCallback(input, state, resolveCode, rejectCode);
 
     const code = await codePromise;
 
