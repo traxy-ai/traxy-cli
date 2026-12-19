@@ -1,7 +1,7 @@
 {
   "name": "traxy-ai",
-  "version": "1.1.0",
-  "description": "Open-source CLI and TypeScript SDK for traxy, the AI GTM engine for B2B teams. Find people who match your ideal customer profile, run LinkedIn and email outbound, and connect any MCP client.",
+  "version": "1.2.0",
+  "description": "Open-source CLI and TypeScript SDK for traxy, the AI GTM engine for B2B teams. Includes a free offline local outbound toolkit (ICP scoring, draft linting, approval queue) plus full access to the hosted traxy MCP server.",
   "keywords": [
     "traxy",
     "cli",
@@ -55,11 +55,12 @@
     "bin/",
     "src/",
     "types/",
+    "examples/",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node --check bin/traxy.js && node --check src/cli.js && node --check src/client.js && node --check src/auth.js && node --check src/resources.js && node --check src/index.js && tsc -p tsconfig.json",
+    "build": "node --check bin/traxy.js && node --check src/cli.js && node --check src/client.js && node --check src/auth.js && node --check src/resources.js && node --check src/index.js && node --check src/local.js && node --check src/local-cli.js && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test test/*.test.js"
   },

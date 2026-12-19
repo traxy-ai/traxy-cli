@@ -19,6 +19,7 @@ import {
   presetFor,
   resolveResource,
 } from "./resources.js";
+import { runLocalCli } from "./local-cli.js";
 
 const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -37,6 +38,15 @@ Commands:
   tools                     List all live MCP tools on your traxy server
   find-tools <query>        Search additional traxy tools by job description
   call <tool> [options]     Call any live traxy MCP tool directly
+
+Local mode (v1.2, free, MIT, offline, no account required):
+  init [--dir <path>]       Create a local outbound workspace (icp.yaml, leads.csv, queue.json, suppression.txt)
+  local score <file>        Score, filter, normalize, and dedupe your leads against icp.yaml
+  local lint <file>         Check outbound drafts for length, placeholders, spam phrases, duplicates
+  local queue [action]      Local approval queue: add, list, approve, reject, edit, export
+  local review              Review pending queue items (interactive in a terminal)
+  local push [--confirm]    Add approved leads to traxy Cloud by LinkedIn URL (needs traxy login)
+  Run "traxy local --help" for details.
 
 Shortcuts from v1.0 (unchanged, mapped to verified live traxy MCP tools):
   workspaces                List accessible traxy workspaces
@@ -311,6 +321,20 @@ export async function runCli(argv = process.argv.slice(2), env = process.env) {
 
   const command = argv[0];
   const rest = argv.slice(1);
+
+  if (command === "init" || command === "local") {
+    const code = await runLocalCli(command, rest, env, (o, e) =>
+      new TraxyClient({
+        token: o.token,
+        workspaceId: o.workspace,
+        clientName: "traxy-ai",
+        clientVersion: pkg.version,
+        env: e,
+      })
+    );
+    if (code) process.exitCode = code;
+    return code;
+  }
 
   if (command === "mcp") {
     return runMcpBridge(rest, env);

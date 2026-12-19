@@ -9,7 +9,99 @@ This package gives developers and AI agents a lightweight, open-source edge over
 - **Stdio MCP launcher**: run `npx traxy-ai mcp` in Claude Desktop, Cursor, Windsurf, Cline, or Codex.
 - **Agent-friendly CLI**: call any of the 60+ live traxy MCP tools from your terminal with `--json` output.
 - **Full MCP parity (v1.1.0)**: first-class commands such as `traxy campaigns create`, `traxy leads find`, `traxy agent start`, and `traxy inbox reply` cover every live traxy MCP tool, so you can run any GTM workflow from the terminal without memorizing tool names.
+- **Local mode (v1.2.0)**: a free, MIT-licensed, offline outbound toolkit (`traxy init`, `traxy local score`, `traxy local lint`, `traxy local queue`) that works on your own CSV and JSON files with no account.
 - **TypeScript SDK**: import `TraxyClient` in Node.js (>= 18) with full type definitions and OAuth 2.1 + PKCE support.
+
+## Local mode vs traxy Cloud
+
+traxy-ai has two parts. Local mode is a real standalone toolkit that runs on your own files with no account. traxy Cloud is the hosted service behind the remote MCP endpoint.
+
+| | Local mode (v1.2) | traxy Cloud |
+| --- | --- | --- |
+| Cost and license | Free, MIT-licensed, open source | traxy account, sign in with `traxy login` |
+| Network | Runs offline | Calls `https://api.traxy.ai/api/v1/mcp` |
+| Account | None required | Required |
+| What it does | `traxy init`, `traxy local score`, `traxy local lint`, `traxy local queue` and `traxy local review`, the SDK helpers `parseIcp`, `scoreLeads`, `lintDrafts`, and `LocalQueue`, and the agent recipes in [`examples/`](examples/) | Live B2B lead discovery, creator and intent signals, AI message generation, managed LinkedIn and email sending, opt-out handling, and the reply inbox |
+| Data | Files you already have (CSV or JSON) | traxy's hosted data and connected sender accounts |
+| Logic | Deterministic rules you control in `icp.yaml` and your suppression list | Hosted traxy product logic |
+| Sending | Never sends anything | Sends only through campaigns with user approval |
+
+Local mode never uploads your files. The only bridge is `traxy local push`, which is a dry run unless you pass `--confirm`.
+
+## Local mode quickstart (no account)
+
+```bash
+# Create a local workspace with icp.yaml, sample leads, drafts, a queue, and a suppression list
+npx traxy-ai init --dir outbound
+cd outbound
+
+# Score, filter, normalize, and dedupe your leads against icp.yaml
+npx traxy-ai local score leads.csv
+npx traxy-ai local score leads.csv --out scored.csv --min-score 70
+
+# Check drafts you or your own agent wrote
+npx traxy-ai local lint drafts.json
+
+# Queue qualified leads, review them, and export the approved ones
+npx traxy-ai local queue add scored.csv
+npx traxy-ai local review
+npx traxy-ai local queue export --out approved.csv
+
+# Optional bridge to traxy Cloud (dry run first)
+npx traxy-ai login
+npx traxy-ai local push
+npx traxy-ai local push --confirm
+```
+
+### Local commands
+
+| Command | What it does |
+| --- | --- |
+| `traxy init [--dir <path>] [--force]` | Scaffolds `icp.yaml`, `leads.csv`, `drafts.json`, `queue.json`, `suppression.txt`, and a `.gitignore` |
+| `traxy local score <leads.csv\|json> [--icp icp.yaml] [--out <file>] [--min-score <n>] [--suppression <file>] [--all] [--json]` | Deterministic ICP scoring from your `icp.yaml`: title include and exclude keywords, company size range, industry, location, domain and company exclusions, and suppression list. Normalizes LinkedIn URLs and emails, removes duplicates, and writes a transparent `icp_score`, `icp_status`, and `icp_reasons` for every lead |
+| `traxy local lint <drafts.json\|csv> [--channel linkedin-note\|linkedin-dm\|email] [--suppression <file>] [--json]` | Structural draft checks: channel length limits (300 characters for LinkedIn connection notes), unresolved `{{variables}}` or `[placeholders]`, common spam trigger phrases, identical drafts and repeated openers, suppression matches, missing email subjects, and drafts that mention neither the lead's first name nor company. Exits 1 if any draft fails |
+| `traxy local queue <add\|list\|approve\|reject\|reopen\|edit\|export\|review>` | Local approval queue stored in `queue.json` (plain JSON, no native dependencies). `export` writes approved items to CSV or JSON |
+| `traxy local review` | Same queue. With no action it reviews pending items interactively in a terminal, and lists them when run by an agent or in CI. Use `approve <id>` and `reject <id>` for non-interactive decisions |
+| `traxy local push [--confirm] [--list-name <name>]` | Adds approved queue items to traxy Cloud as leads by LinkedIn profile URL (calls `traxy_add_lead`). Dry run without `--confirm`. Sends nothing |
+
+`icp.yaml` is a plain rules file:
+
+```yaml
+titles:
+  include: [founder, ceo, head of growth]
+  exclude: [intern, student]
+company_size:
+  min: 11
+  max: 500
+industries:
+  include: [software, saas]
+locations:
+  include: [united states, canada]
+exclude_domains: [competitor.example]
+min_score: 60
+```
+
+### SDK helpers for local mode
+
+```js
+import { parseIcp, scoreLeads, lintDrafts, LocalQueue } from "traxy-ai";
+
+const icp = parseIcp(icpYamlText);
+const scored = scoreLeads(leads, { icp, minScore: 70 });
+const lint = lintDrafts(drafts, { channel: "linkedin-note" });
+
+const queue = new LocalQueue("queue.json").load();
+queue.addRows(scored.leads);
+queue.setStatus([1, 2], "approved");
+queue.save();
+queue.export("approved.csv");
+```
+
+### Agent recipes
+
+- [`examples/local-outbound-pipeline.mjs`](examples/local-outbound-pipeline.mjs): scaffold, score, lint, queue, approve, and export, end to end on sample data.
+- [`examples/openai-agents-sdk.mjs`](examples/openai-agents-sdk.mjs): expose local mode as tools for the OpenAI Agents SDK or any tool-calling agent.
+- [`examples/claude-code-workflow.md`](examples/claude-code-workflow.md): step-by-step workflow for Claude Code, Cursor, and Codex.
 
 ## Quickstart
 

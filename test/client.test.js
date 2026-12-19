@@ -18,12 +18,12 @@ const binPath = join(root, "bin", "traxy.js");
 
 test("CLI --help, --version, and mcp --print-url", () => {
   const help = execFileSync(process.execPath, [binPath, "--help"], { encoding: "utf8" });
-  assert.match(help, /traxy v1\.1\.0/);
+  assert.match(help, /traxy v1\.2\.0/);
   assert.match(help, /npx traxy-ai mcp/);
   assert.doesNotMatch(help, /\u2014/);
 
   const ver = execFileSync(process.execPath, [binPath, "--version"], { encoding: "utf8" }).trim();
-  assert.equal(ver, "1.1.0");
+  assert.equal(ver, "1.2.0");
 
   const defaultUrl = execFileSync(process.execPath, [binPath, "mcp", "--print-url"], { encoding: "utf8" }).trim();
   assert.equal(defaultUrl, ENDPOINTS.default);

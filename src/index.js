@@ -15,3 +15,32 @@ export {
   resolveEnvToken,
   saveCredentials,
 } from "./auth.js";
+
+// v1.2.0: local mode engine (offline, deterministic, no account required).
+export {
+  CHANNELS,
+  CHANNEL_LIMITS,
+  DEFAULT_SPAM_PHRASES,
+  DEFAULT_WEIGHTS,
+  LOCAL_FILES,
+  LocalQueue,
+  keywordMatch,
+  lintDrafts,
+  loadIcp,
+  loadSuppression,
+  normalizeChannel,
+  normalizeDomain,
+  normalizeEmail,
+  normalizeLinkedinUrl,
+  parseCsv,
+  parseIcp,
+  parseSuppression,
+  parseSize,
+  parseYaml,
+  readTable,
+  scaffoldWorkspace,
+  scoreLeads,
+  suppressionMatch,
+  toCsv,
+  writeTable,
+} from "./local.js";
