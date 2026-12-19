@@ -1,0 +1,72 @@
+{
+  "name": "traxy",
+  "version": "1.0.0",
+  "description": "Open-source CLI and TypeScript SDK for traxy, the AI GTM engine for B2B teams. Find people who match your ideal customer profile, run LinkedIn and email outbound, and connect any MCP client.",
+  "keywords": [
+    "traxy",
+    "cli",
+    "sdk",
+    "typescript",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "b2b",
+    "b2b-leads",
+    "lead-generation",
+    "prospecting",
+    "icp",
+    "outbound",
+    "linkedin-outbound",
+    "email-outbound",
+    "sales",
+    "gtm",
+    "ai-gtm",
+    "ai-agent",
+    "claude",
+    "cursor",
+    "codex",
+    "windsurf",
+    "cline"
+  ],
+  "homepage": "https://traxy.ai/linkedin-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/traxy-ai/traxy-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/traxy-ai/traxy-cli/issues"
+  },
+  "license": "MIT",
+  "author": "traxy",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "bin": {
+    "traxy": "bin/traxy.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "types/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "mcp-remote": "^0.19.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
