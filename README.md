@@ -6,7 +6,7 @@ traxy helps B2B teams find people who match their ideal customer profile, resear
 
 This package gives developers and AI agents a lightweight, open-source edge over the hosted traxy MCP server (`https://api.traxy.ai/api/v1/mcp`):
 
-- **Stdio MCP launcher**: run `npx traxy-cli mcp` in Claude Desktop, Cursor, Windsurf, Cline, or Codex.
+- **Stdio MCP launcher**: run `npx traxy-ai mcp` in Claude Desktop, Cursor, Windsurf, Cline, or Codex.
 - **Agent-friendly CLI**: call any of the 60+ live traxy MCP tools from your terminal with `--json` output.
 - **TypeScript SDK**: import `TraxyClient` in Node.js (>= 18) with full type definitions and OAuth 2.1 + PKCE support.
 
@@ -15,7 +15,7 @@ This package gives developers and AI agents a lightweight, open-source edge over
 ### 1. Connect an MCP client (Claude, Cursor, Windsurf, Cline, Codex)
 
 ```bash
-npx traxy-cli mcp
+npx traxy-ai mcp
 ```
 
 Example MCP client config:
@@ -25,7 +25,7 @@ Example MCP client config:
   "mcpServers": {
     "traxy": {
       "command": "npx",
-      "args": ["-y", "traxy-cli", "mcp"]
+      "args": ["-y", "traxy-ai", "mcp"]
     }
   }
 }
@@ -38,7 +38,7 @@ If you prefer the dedicated MCP-only launcher package, you can also use [traxy-m
 Install globally or run with `npx`:
 
 ```bash
-npm install -g traxy-cli
+npm install -g traxy-ai
 ```
 
 Sign in with OAuth 2.1 + PKCE in your browser (credentials are stored locally with `0600` permissions at `~/.config/traxy/credentials.json`, and refresh tokens rotate automatically):
@@ -91,11 +91,11 @@ traxy call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
 ### 3. Use the TypeScript / Node.js SDK
 
 ```bash
-npm install traxy-cli
+npm install traxy-ai
 ```
 
 ```ts
-import { TraxyClient } from "traxy-cli";
+import { TraxyClient } from "traxy-ai";
 
 const traxy = new TraxyClient({
   // Optional: falls back to TRAXY_ACCESS_TOKEN, TRAXY_API_KEY, or ~/.config/traxy/credentials.json
@@ -147,7 +147,7 @@ const performance = await traxy.callTool("traxy_get_outbound_performance", {});
 The hosted traxy MCP server at `https://api.traxy.ai/api/v1/mcp` uses OAuth 2.1 with PKCE (`S256`) and Bearer tokens:
 
 - **Interactive CLI login**: run `traxy login` to complete browser OAuth sign-in.
-- **MCP clients**: run `npx traxy-cli mcp` and `mcp-remote` handles OAuth sign-in automatically.
+- **MCP clients**: run `npx traxy-ai mcp` and `mcp-remote` handles OAuth sign-in automatically.
 - **Environment variable**: set `TRAXY_ACCESS_TOKEN` (or `TRAXY_API_KEY`) to a valid OAuth Bearer token.
 - **Default workspace**: set `TRAXY_WORKSPACE_ID` or pass `--workspace <uuid>`.
 
@@ -156,7 +156,7 @@ The hosted traxy MCP server at `https://api.traxy.ai/api/v1/mcp` uses OAuth 2.1 
 - Documentation: [traxy.ai/linkedin-mcp](https://traxy.ai/linkedin-mcp)
 - Remote MCP endpoint: `https://api.traxy.ai/api/v1/mcp`
 - Official MCP Registry ID: `ai.traxy/traxy`
-- npm package: [npmjs.com/package/traxy-cli](https://www.npmjs.com/package/traxy-cli)
+- npm package: [npmjs.com/package/traxy-ai](https://www.npmjs.com/package/traxy-ai)
 - GitHub repository: [github.com/traxy-ai/traxy-cli](https://github.com/traxy-ai/traxy-cli)
 - Dedicated MCP launcher package: [npmjs.com/package/traxy-mcp](https://www.npmjs.com/package/traxy-mcp)
 

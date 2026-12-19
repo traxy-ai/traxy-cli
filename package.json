@@ -1,5 +1,5 @@
 {
-  "name": "traxy-cli",
+  "name": "traxy-ai",
   "version": "1.0.0",
   "description": "Open-source CLI and TypeScript SDK for traxy, the AI GTM engine for B2B teams. Find people who match your ideal customer profile, run LinkedIn and email outbound, and connect any MCP client.",
   "keywords": [
@@ -49,7 +49,7 @@
   },
   "bin": {
     "traxy": "bin/traxy.js",
-    "traxy-cli": "bin/traxy.js"
+    "traxy-ai": "bin/traxy.js"
   },
   "files": [
     "bin/",
