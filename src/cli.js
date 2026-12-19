@@ -54,11 +54,11 @@ Global options:
   -v, --version             Show version
 
 Examples:
-  npx traxy mcp
-  npx traxy login
-  npx traxy workspaces
-  npx traxy leads --limit 10 --json
-  npx traxy call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
+  npx traxy-cli mcp
+  npx traxy-cli login
+  npx traxy-cli workspaces
+  npx traxy-cli leads --limit 10 --json
+  npx traxy-cli call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
 
 Docs: https://traxy.ai/linkedin-mcp
 `;
@@ -72,7 +72,7 @@ function resolveProxyPath() {
   try {
     return join(dirname(require.resolve("mcp-remote/package.json")), "dist", "proxy.js");
   } catch {
-    fail('could not find the "mcp-remote" dependency. Reinstall with: npm install -g traxy');
+    fail('could not find the "mcp-remote" dependency. Reinstall with: npm install -g traxy-cli');
   }
 }
 
