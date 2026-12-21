@@ -45,7 +45,7 @@ const LIVE_TOOLS = [
 
 test("v1.1.0 help lists resource commands and keeps v1.0 commands", () => {
   const help = cli(["--help"]);
-  assert.match(help, /traxy v1\.2\.0/);
+  assert.match(help, /traxy v1\.3\.0/);
   for (const c of ["mcp", "login", "logout", "status", "tools", "find-tools", "call", "workspaces", "leads", "lead <leadId>", "campaigns", "playbook", "posts", "performance", "senders", "queue", "visitors", "inbox"]) {
     assert.ok(help.includes(c), "missing " + c);
   }
@@ -54,7 +54,7 @@ test("v1.1.0 help lists resource commands and keeps v1.0 commands", () => {
   }
   assert.doesNotMatch(help, /\u2014/);
   assert.doesNotMatch(help, /mcp\.traxy\.ai/);
-  assert.equal(cli(["--version"]).trim(), "1.2.0");
+  assert.equal(cli(["--version"]).trim(), "1.3.0");
 });
 
 test("resource --help is discoverable for every group", () => {

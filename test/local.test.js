@@ -406,11 +406,11 @@ test("CLI local push is a dry run by default and lists approved LinkedIn URLs", 
 
 test("CLI help documents local mode and keeps version and endpoint correct", () => {
   const help = cli(["--help"]).stdout;
-  assert.match(help, /traxy v1\.2\.0/);
+  assert.match(help, /traxy v1\.3\.0/);
   assert.match(help, /local score/);
   assert.match(cli(["local", "--help"]).stdout, /traxy local <command>/);
   assert.match(cli(["init", "--help"]).stdout, /traxy init/);
-  assert.equal(cli(["--version"]).stdout.trim(), "1.2.0");
+  assert.equal(cli(["--version"]).stdout.trim(), "1.3.0");
   assert.equal(cli(["local", "bogus"]).code, 2);
 });
 

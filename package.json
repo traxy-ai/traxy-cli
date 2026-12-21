@@ -1,6 +1,6 @@
 {
   "name": "traxy-ai",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Open-source CLI and TypeScript SDK for traxy, the AI GTM engine for B2B teams. Includes a free offline local outbound toolkit (ICP scoring, draft linting, approval queue) plus full access to the hosted traxy MCP server.",
   "keywords": [
     "traxy",
