@@ -221,6 +221,16 @@ traxy leads --help
 
 Every subcommand accepts `--input '<json>'` with the full tool arguments, and `--workspace <uuid>` to pick a workspace. Run `traxy tools` to list every live tool and `traxy call <tool> --json '{...}'` to call any tool directly.
 
+### Request leads without signing in
+
+Ask for stored leads for a website with no account or API key:
+
+```bash
+npx -y traxy-ai leads request acme.com
+```
+
+The command sends a keyless customer API request, waits for it to finish, and prints each lead's name, title, company, ICP match, signal topic, and LinkedIn activity link. Set `TRAXY_API_KEY` or pass `--api-key` for a keyed request. Use `--anonymous` to ignore a configured key, `--max-leads`, `--depth auto|fast`, and `--callback-url` to set request fields. `--agent` prints the final request data as one JSON object and `--dry-run` prints the request without sending it. The command times out after 10 minutes by default. Use `--timeout 30s` to change it.
+
 ### 4. Use the TypeScript / Node.js SDK
 
 ```bash

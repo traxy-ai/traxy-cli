@@ -20,6 +20,7 @@ import {
   resolveResource,
 } from "./resources.js";
 import { runLocalCli } from "./local-cli.js";
+import { parseLeadRequestArgs, runLeadRequest } from "./leads-request.js";
 
 const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -66,6 +67,7 @@ Resource commands (v1.1, full parity with every live traxy MCP tool):
                             leads, add-leads, set-messages, edit-scheduled, update-steps,
                             skip-leads, approvals, approve, skip, rewrite-approval, archive, set-live
   leads <action>            find, get, add, tag, engagements, activity, save-view, build-audience
+  leads request <website>   Get stored leads for a website without signing in
   outbound <action>         performance, queue, guide, approvals, approve, skip, launch, archive, set-live
   messages <action>         set, edit-scheduled, approvals, approve, skip, rewrite, test
   approvals [action]        list, approve, skip, decide, rewrite
@@ -99,6 +101,7 @@ Examples:
   npx traxy-ai login
   npx traxy-ai workspaces
   npx traxy-ai leads --limit 10 --json
+  npx traxy-ai leads request acme.com
   npx traxy-ai call traxy_find_leads --json '{"limit": 5, "sort": "best"}'
   npx traxy-ai campaigns create --title "Founders engaging with outbound posts" --audience VIEWS
   npx traxy-ai leads find --query "VP Sales" --sort best --limit 10
@@ -321,6 +324,19 @@ export async function runCli(argv = process.argv.slice(2), env = process.env) {
 
   const command = argv[0];
   const rest = argv.slice(1);
+
+  if (command === "leads" && rest[0] === "request") {
+    try {
+      const { positionals, opts } = parseLeadRequestArgs(rest.slice(1));
+      if (opts.help) {
+        process.stdout.write("Usage: traxy leads request <website> [--api-key <key>] [--anonymous] [--max-leads <n>] [--depth auto|fast] [--callback-url <url>] [--agent] [--dry-run] [--timeout <duration>] [--url <url>]\\n");
+        return 0;
+      }
+      return await runLeadRequest({ website: positionals[0], options: opts, env });
+    } catch (error) {
+      fail(error?.message || String(error));
+    }
+  }
 
   if (command === "init" || command === "local") {
     const code = await runLocalCli(command, rest, env, (o, e) =>
