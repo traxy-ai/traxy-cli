@@ -55,12 +55,14 @@ function printLeads(data) {
     const company = typeof lead.company === "string" ? lead.company : nestedValue(lead.company, "name", "companyName");
     const signal = typeof lead.signal === "string" ? lead.signal : lead.signal || {};
     const activity = typeof lead.activity === "string" ? lead.activity : lead.activity || {};
+    const signalTopic = typeof signal === "string" ? signal : signal.topic || signal.signalTopic || lead.signalTopic || lead.signal_topic || "-";
+    const activityLink = typeof activity === "string" ? activity : activity.link || activity.url || lead.activityLink || lead.activity_link || "-";
     process.stdout.write(`Name: ${leadValue(lead, "name", "fullName")}\n`);
     process.stdout.write(`Title: ${leadValue(lead, "title", "jobTitle")}\n`);
     process.stdout.write(`Company: ${company || "-"}\n`);
     process.stdout.write(`ICP match: ${leadValue(lead, "icpMatch", "icpMatchPercent", "icp_match_percent")}\n`);
-    process.stdout.write(`Signal topic: ${nestedValue(signal, "topic", "signalTopic") || leadValue(lead, "signalTopic", "signal_topic")}\n`);
-    process.stdout.write(`Activity link: ${nestedValue(activity, "link", "url") || leadValue(lead, "activityLink", "activity_link")}\n`);
+    process.stdout.write(`Signal topic: ${signalTopic}\n`);
+    process.stdout.write(`Activity link: ${activityLink}\n`);
   }
 }
 
